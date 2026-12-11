@@ -1,6 +1,7 @@
 """Boîtes de dialogue de création et de dimensionnement des documents."""
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QSize, Qt
@@ -217,7 +218,7 @@ class NewProjectDialog(QDialog):
                 pixmap.loadFromData(info.thumbnail)
             item = QListWidgetItem(QIcon(pixmap), f"{info.name}\n{info.width} × {info.height} px")
             item.setData(Qt.ItemDataRole.UserRole, str(info.path))
-            item.setToolTip(info.name)
+            item.setToolTip(escape(info.name))
             self.gallery.addItem(item)
             if selected_path is not None and info.path == selected_path:
                 self.gallery.setCurrentItem(item)
