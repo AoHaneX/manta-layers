@@ -479,7 +479,6 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
             spin.setValue(getattr(layer, key))
         self.ratio_btn.setChecked(layer.lock_ratio)
         self.ratio_btn.setIcon(lock_icon(layer.lock_ratio))
-        self.ratio_btn.setText("Proportions verrouillées" if layer.lock_ratio else "Verrouiller les proportions")
         self.opacity_control.set_value(round(layer.opacity * 100))
         self.text_input.setPlainText(layer.text)
         for w in (self.text_input, self.font_combo, self.font_size,
