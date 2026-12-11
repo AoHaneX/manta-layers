@@ -391,7 +391,7 @@ def test_gif_instants_never_fall_before_their_frame_change(window):
 
 def test_a_forged_animation_larger_than_the_limits_is_refused():
     big = animation.FrameReader("k", _png_with_size(9000, 9000))
-    with pytest.raises(ValueError):
+    with pytest.raises((ValueError, Image.DecompressionBombError)):  # refusée dès l'ouverture
         big.frame(0)
 
 

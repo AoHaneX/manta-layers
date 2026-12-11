@@ -10,6 +10,10 @@ Chaque section `## X.Y.Z` devient la partie « Nouveautés » des notes de la re
 - Un bouton « Proportions verrouillées » dans les propriétés du calque et une entrée du clic droit basculent le verrou ; « Réinitialiser les proportions » remet les échelles X et Y à 1. Le réglage est enregistré dans le projet.
 
 ### Corrections
+- Un projet `.manta` forgé ne peut plus saturer la mémoire : les images stockées de plus de 67 millions de pixels, les animations hors limites et les listes démesurées de traits ou de remplissages sont refusées ou tronquées à la lecture.
+- Les noms de calques, de dossiers et de modèles ne sont plus interprétés comme du HTML dans les infobulles.
+- L'export GIF n'omet plus d'images quand les durées ne sont pas des multiples de 10 ms.
+- « Retourner » est indisponible sur une forme, où il n'avait aucun effet.
 - La question des modifications non enregistrées affiche en entier « Ne pas enregistrer », quelles que soient la résolution et la mise à l'échelle de l'écran.
 
 ## 1.1.0 — 12 novembre 2026
