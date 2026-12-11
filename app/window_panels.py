@@ -649,8 +649,8 @@ class WindowPanelsMixin(_WindowBase):
                 self.ratio_btn.setCheckable(True)
                 self.ratio_btn.setIconSize(QSize(18, 18))
                 self.ratio_btn.clicked.connect(lambda _checked=False: self.toggle_lock_ratio())
-                self.ratio_btn.setToolTip("Verrouillé, les coins gardent les proportions ; "
-                                          "les poignées rondes du milieu des bords les modifient quand même.")
+                self.ratio_btn.setToolTip("Verrouillé, toutes les poignées gardent les proportions. "
+                                          "Maj pendant le geste inverse le verrou.")
                 self.property_form.addRow(self.ratio_btn)  # pleine largeur : jamais de saut de ligne
                 self.reset_ratio_btn = QPushButton("Réinitialiser les proportions")
                 self.reset_ratio_btn.setToolTip("Remet l'échelle X et l'échelle Y à 1")

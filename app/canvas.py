@@ -741,12 +741,15 @@ class CanvasView(QGraphicsView):
                 dy = -sin(r)*d.x() + cos(r)*d.y()
                 local_dx = self.corner_local.x() - self.fixed_local.x()
                 local_dy = self.corner_local.y() - self.fixed_local.y()
-                # Une poignée de milieu ne change qu'un axe, même proportions verrouillées.
+                # Une poignée de milieu ne demande qu'un axe : l'autre garde son échelle.
                 sx = max(0.05, min(50, dx / local_dx)) if abs(local_dx) > 1e-9 else old.sx
                 sy = max(0.05, min(50, dy / local_dy)) if abs(local_dy) > 1e-9 else old.sy
-                if old.lock_ratio and self.handle_index < 4:
-                    # Même facteur sur les deux axes : moyenne géométrique des deux demandes.
-                    factor = ((sx / old.sx) * (sy / old.sy)) ** 0.5
+                # Maj inverse le verrou pendant le geste.
+                if old.lock_ratio != bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier):
+                    # Même facteur sur les deux axes : moyenne géométrique des deux demandes pour un
+                    # coin, la demande de l'axe concerné pour un milieu (l'autre rapport vaut 1).
+                    ratio = (sx / old.sx) * (sy / old.sy)
+                    factor = ratio ** 0.5 if self.handle_index < 4 else ratio
                     factor = max(0.05 / min(old.sx, old.sy), min(50 / max(old.sx, old.sy), factor))
                     sx, sy = old.sx * factor, old.sy * factor
                 self.drag_geometry = (sx, sy, old.rotation)
