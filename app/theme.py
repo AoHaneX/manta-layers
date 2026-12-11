@@ -150,7 +150,7 @@ QToolButton:focus, QPushButton:focus {{
     border: 2px solid {COLORS['primary']};
     padding: 6px 13px;
 }}
-QToolButton:checked {{
+QPushButton:checked, QToolButton:checked {{
     background-color: {COLORS['primary']};
     border-color: {COLORS['primary_hover']};
     color: {COLORS['background']};
