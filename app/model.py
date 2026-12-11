@@ -1,6 +1,7 @@
 """Modèle de document indépendant de Qt, volontairement facile à tester."""
 from __future__ import annotations
 
+import warnings
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field, fields
 from io import BytesIO
@@ -24,6 +25,10 @@ MAX_DIMENSION = 16384
 # Au-delà, le décodage et l'affichage d'un calque deviennent trop coûteux en mémoire
 # (une image RGBA de 8192 × 8192 occupe déjà 256 Mo une fois décodée).
 MAX_PIXELS = 8192 * 8192
+# Pillow lève DecompressionBombError au-delà du double de cette limite, à chaque ouverture d'image :
+# un asset forgé dans un projet est refusé avant d'être décodé, quel que soit l'endroit qui l'ouvre.
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS // 2
+warnings.filterwarnings("ignore", category=Image.DecompressionBombWarning)
 # Largest document that can be exported: rendered at once, then copied once for
 # Pillow (about 2 × 480 MB).
 # New and resized documents stay below it; older projects above it still open.
@@ -51,6 +56,11 @@ MAX_LAYERS = 10_000
 # Points kept per eraser stroke read from a file (a mouse stroke has a few thousand).
 MAX_STROKE_POINTS = 100_000
 MAX_STROKE_WIDTH = 500.0
+# Per layer, read from a file: far above real use (a few hundred strokes), but a forged manifest
+# must not expand into gigabytes of Python lists or an endless replay at render time.
+MAX_STROKES = 20_000
+MAX_FILLS = 2_000
+MAX_LAYER_POINTS = 2_000_000
 
 
 def new_id() -> str:
@@ -223,7 +233,7 @@ class Layer:
         if not isinstance(layer.color_fills, list):
             layer.color_fills = []
         valid_fills = []
-        for raw_fill in layer.color_fills:
+        for raw_fill in layer.color_fills[:MAX_FILLS]:
             if not isinstance(raw_fill, dict):
                 continue
             source, target = raw_fill.get("source"), raw_fill.get("target")
@@ -251,20 +261,24 @@ class Layer:
         if not isinstance(layer.eraser_strokes, list):
             layer.eraser_strokes = []
         valid_strokes = []
-        for raw_stroke in layer.eraser_strokes:
+        budget = MAX_LAYER_POINTS
+        for raw_stroke in layer.eraser_strokes[:MAX_STROKES]:
+            if budget <= 0:
+                break
             if not isinstance(raw_stroke, dict) or not isinstance(raw_stroke.get("points"), list):
                 continue
             try:
-                points = [[float(point[0]), float(point[1])] for point in raw_stroke["points"]
+                points = [[float(point[0]), float(point[1])] for point in raw_stroke["points"][:min(MAX_STROKE_POINTS, budget)]
                           if isinstance(point, (list, tuple)) and len(point) == 2]
                 size = max(1, min(2048, int(raw_stroke.get("size", 1))))
                 hardness = max(0, min(100, int(raw_stroke.get("hardness", 100))))
                 opacity = max(1, min(100, int(raw_stroke.get("opacity", 100))))
             except (TypeError, ValueError, OverflowError):
                 continue
-            points = [point for point in points if isfinite(point[0]) and isfinite(point[1])][:MAX_STROKE_POINTS]
+            points = [point for point in points if isfinite(point[0]) and isfinite(point[1])][:budget]
             if not points:
                 continue
+            budget -= len(points)
             # Pencil strokes paint their colour; any other stroke erases (older files have no "tool").
             pencil = raw_stroke.get("tool") == "pencil"
             if pencil and not is_hex_color(raw_stroke.get("color")):
