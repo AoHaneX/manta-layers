@@ -58,3 +58,19 @@ def test_a_complete_project_survives_save_and_reopen(tmp_path):
     after = reopened.manifest()
     assert after == document.manifest()
     assert reopened.layer(image.id).lock_ratio is False
+
+
+def test_layer_clone_is_independent_for_every_mutable_field():
+    layer = Layer(eraser_strokes=[{"points": [[1.0, 1.0]]}], color_fills=[{"x": 1}], frame_durations=[10, 20],
+                  color_replacements={"#FFFFFF": "#000000"}, text_warp={"a": [1]})
+    other = layer.clone()
+    assert other == layer
+    other.eraser_strokes.append({})
+    other.color_fills.append({})
+    other.frame_durations.append(5)
+    other.color_replacements["#111111"] = "#222222"
+    other.path_controls[0][0] += 1
+    other.text_warp["a"].append(2)
+    assert (len(layer.eraser_strokes), len(layer.color_fills), len(layer.frame_durations)) == (1, 1, 2)
+    assert layer.color_replacements == {"#FFFFFF": "#000000"} and layer.text_warp == {"a": [1]}
+    assert layer.path_controls != other.path_controls
