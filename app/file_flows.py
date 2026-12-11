@@ -243,6 +243,11 @@ class DocumentFlowsMixin(_WindowBase):
         box.button(QMessageBox.StandardButton.Cancel).setText("Annuler")
         box.button(QMessageBox.StandardButton.Save).setStyleSheet(dialog_button_style("primary"))
         box.button(QMessageBox.StandardButton.Discard).setStyleSheet(dialog_button_style("danger"))
+        # La boîte dimensionne ses boutons avant la feuille de style (gras, marges) : sans cela,
+        # « Ne pas enregistrer » est tronqué, quelle que soit la résolution ou la mise à l'échelle.
+        for button in box.buttons():
+            button.setMinimumWidth(button.sizeHint().width())
+        box.layout().invalidate()
         box.setDefaultButton(QMessageBox.StandardButton.Save)
         box.setEscapeButton(QMessageBox.StandardButton.Cancel)
         box.exec()
