@@ -44,7 +44,7 @@ Ces noms suivent la convention de release ReefKit, lue par ReefKit Launcher. Les
 | **Images** | Import PNG, JPEG, WebP, BMP et GIF, par menu, presse-papiers ou glisser-déposer (au choix : nouveau document aux dimensions de l'image ou calque du document actuel), jusqu'à 67 mégapixels par image. L'orientation EXIF des photos est appliquée. |
 | **Animations** | GIF et PNG animés (APNG) en calques animés, synchronisés sur une même durée, avec barre de lecture, sauvegarde dans le projet et export GIF ou APNG en boucle infinie. |
 | **Calques** | Création, duplication, renommage, suppression, visibilité, verrouillage, opacité, réorganisation par glisser-déposer. Sélection multiple, dossiers repliables, fusion avec transparence. |
-| **Transformations** | Déplacement, redimensionnement par poignées, rotation, retournement. Valeurs exactes au clavier. Guides d'alignement et magnétisme. |
+| **Transformations** | Déplacement, redimensionnement par 8 poignées (coins et milieux des bords) avec proportions verrouillables, rotation, retournement. Valeurs exactes au clavier. Guides d'alignement et magnétisme. |
 | **Texte** | Texte vectoriel édité directement sur le canvas, multiligne. Formes droit, arc, U, U inversé et courbe de Bézier, avec poignées interactives. Polices importées. |
 | **Formes** | Rectangle, ellipse, polygone, ligne, flèche ; bulles, pensées et bandeaux dans la bibliothèque de modèles. |
 | **Sélections** | Rectangle, ellipse, baguette magique, lasso libre et polygonal. Ajout, soustraction, intersection, pixel parfait ou bords adoucis. Copier, couper, effacer ou déplacer le contenu sélectionné, via un masque de calque. |
@@ -78,6 +78,7 @@ Le [guide d'utilisation](docs/GUIDE.md) détaille chaque manipulation.
 | Outil texte ; valider / annuler la saisie | `T` ; `Ctrl+Entrée` / `Échap` |
 | Déplacer le calque de 1 px / 10 px | flèches / `Maj` + flèches |
 | Ignorer le magnétisme pendant un déplacement | `Alt` |
+| Inverser le verrou des proportions pendant un redimensionnement | `Maj` |
 | Bibliothèque de modèles | `Ctrl+Maj+B` |
 | Zoom avant / arrière / Cadrer le document | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Replier le panneau d'utilitaires | `F9` |

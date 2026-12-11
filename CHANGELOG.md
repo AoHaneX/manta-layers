@@ -2,6 +2,16 @@
 
 Chaque section `## X.Y.Z` devient la partie « Nouveautés » des notes de la release GitHub `vX.Y.Z` (`packaging/reefkit_release.py`).
 
+## Non publié
+
+### Redimensionnement
+- Huit poignées : aux quatre coins s'ajoutent quatre petites sphères au milieu des bords, pour agrandir ou réduire depuis un bord sans bouger le bord opposé.
+- Les proportions des calques sont verrouillées par défaut, y compris pour les projets existants : coins, poignées de côté et champs Échelle X et Échelle Y gardent le rapport entre largeur et hauteur. Déverrouillées, les coins déforment librement et les sphères du milieu ne changent qu'un axe ; `Maj` pendant le glissement inverse le verrou.
+- Un bouton « Proportions verrouillées » dans les propriétés du calque et une entrée du clic droit basculent le verrou ; « Réinitialiser les proportions » remet les échelles X et Y à 1. Le réglage est enregistré dans le projet.
+
+### Corrections
+- La question des modifications non enregistrées affiche en entier « Ne pas enregistrer », quelles que soient la résolution et la mise à l'échelle de l'écran.
+
 ## 1.1.0 — 12 novembre 2026
 
 ### Animations GIF et APNG
