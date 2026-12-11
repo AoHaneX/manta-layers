@@ -177,3 +177,14 @@ def test_dragging_checked_layers_moves_them_in_one_step(two_checked_layers):
     assert window.undo_stack.text(0) == "Déplacer 2 calques"
     assert window.document.layer(layer_id).x == pytest.approx(130, abs=1)
     assert window.document.layer(other).x == pytest.approx(230, abs=1)
+
+
+def test_a_side_handle_follows_the_layer_rotation(image_layer):
+    window, layer_id = image_layer
+    window.mutate("Rotation", lambda doc: setattr(doc.layer(layer_id), "rotation", 90.0), layer_id)
+    canvas = window.canvas
+    item = canvas.graphic_for(layer_id)
+    side = item.mapToScene(canvas.local_handles(item)[5])  # droite du calque, tourné vers le bas
+    mouse_drag(window, side, side + QPointF(0, 40))
+    layer = window.document.layer(layer_id)
+    assert (layer.sx, layer.sy) == pytest.approx((2, 1), abs=0.05)
