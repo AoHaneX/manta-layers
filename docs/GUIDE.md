@@ -5,7 +5,8 @@ Ce guide détaille les manipulations de l'interface. Pour l'installation et la l
 ## Calques
 
 - **Déplacement :** sélectionnez le calque dans l'image, puis faites-le glisser avec le bouton gauche. Les flèches du clavier le déplacent de 1 px, ou de 10 px avec `Maj`. Une série de pressions rapprochées forme une seule étape d'historique.
-- **Redimensionnement :** tirez sur les petits carrés cyan aux quatre coins. Pour un réglage précis, modifiez Échelle X et Échelle Y dans le panneau de droite.
+- **Redimensionnement :** tirez sur les petits carrés cyan des quatre coins, ou sur les quatre petites sphères au milieu des bords (haut, bas, gauche, droite) pour agrandir ou réduire depuis un bord, le bord opposé restant fixe. Pour un réglage précis, modifiez Échelle X et Échelle Y dans le panneau de droite, puis validez avec `Entrée`.
+- **Proportions :** elles sont verrouillées par défaut, pour chaque calque. Verrouillées, toutes les poignées et les champs Échelle X et Échelle Y gardent le rapport entre largeur et hauteur : un portrait reste un portrait. Déverrouillées, les coins déforment librement et les sphères du milieu ne changent qu'un seul axe. `Maj` pendant le glissement inverse le verrou. Le bouton « Proportions verrouillées » (propriétés du calque) et l'entrée « Verrouiller les proportions » du clic droit basculent le réglage ; « Réinitialiser les proportions » remet les deux échelles à 1. Le réglage est enregistré dans le projet.
 - **Rotation :** tirez sur la poignée jaune au-dessus de l'objet, ou réglez l'angle à droite. `Maj` contraint l'angle par pas de 15°.
 - **Opacité :** le curseur « Opacité », sous la liste des calques, règle celle du calque sélectionné, de 0 % (invisible) à 100 %. Le canevas suit le curseur en direct, et un glissement compte pour une seule étape d'historique, comme une série de pressions sur les flèches. L'opacité se multiplie à la transparence propre des pixels, sans les modifier, et elle est enregistrée dans le projet et appliquée aux exports et aux fusions.
 - **Visibilité :** cliquez sur l'œil à gauche du nom. Son fond est cyan quand le calque est visible, transparent quand il est masqué.
@@ -16,7 +17,7 @@ Ce guide détaille les manipulations de l'interface. Pour l'installation et la l
 - **Verrouillage :** cliquez sur le cadenas de la ligne. Le bouton devient bleu. Le calque ne peut alors plus être transformé, modifié, déplacé dans la liste, dupliqué ni supprimé.
 - **Symétrie :** un calque peut être retourné horizontalement ou verticalement, sans modifier son image source.
 - **Import rapide :** glissez une ou plusieurs images depuis l'Explorateur sur le canvas. Chacune devient un calque.
-- **Menu contextuel :** un clic droit sur le canvas permet de copier, couper, coller, verrouiller, retourner, rogner, détourer, enregistrer ou supprimer un calque.
+- **Menu contextuel :** un clic droit sur le canvas permet de copier, couper, coller, verrouiller le calque ou ses proportions, retourner, rogner, détourer, enregistrer ou supprimer un calque.
 
 ## Sélection multiple, dossiers et fusion
 
