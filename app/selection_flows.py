@@ -539,7 +539,7 @@ class SelectionFlowsMixin(_WindowBase):
         def add_layer(doc):
             source = doc.layer(layer.id)
             new = doc.add_image_bytes(data, f"{source.name} (détouré)", center=False)
-            for key in ("x", "y", "sx", "sy", "rotation", "opacity", "flip_horizontal", "flip_vertical"):
+            for key in ("x", "y", "sx", "sy", "rotation", "opacity", "flip_horizontal", "flip_vertical", "lock_ratio"):
                 setattr(new, key, getattr(source, key))
             doc.layers.remove(new)
             doc.layers.insert(doc.layers.index(source) + 1, new)

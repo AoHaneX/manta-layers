@@ -559,7 +559,7 @@ class CanvasView(QGraphicsView):
                 mode, handle = self._hit_handle(item, event.position().toPoint())
                 if mode:
                     self.mode = mode
-                    self.old_layer = self.main_window.document.clone()
+                    self.old_layer = self.main_window._current_snapshot()
                     self.drag_item = item
                     self.handle_index = handle
                     # Scale and angle of the item while it is dragged, committed on release.
@@ -579,7 +579,7 @@ class CanvasView(QGraphicsView):
             at_layer = self.main_window.document.layer(at.data(0)) if at else None
             if at_layer and not at_layer.locked:
                 self.mode = "move"
-                self.old_layer = self.main_window.document.clone()
+                self.old_layer = self.main_window._current_snapshot()
                 self.drag_item = at
                 self._start_move(at, self.mapToScene(event.position().toPoint()))
         super().mousePressEvent(event)

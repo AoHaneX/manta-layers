@@ -247,7 +247,8 @@ class DocumentFlowsMixin(_WindowBase):
         # « Ne pas enregistrer » est tronqué, quelle que soit la résolution ou la mise à l'échelle.
         for button in box.buttons():
             button.setMinimumWidth(button.sizeHint().width())
-        box.layout().invalidate()
+        if (layout := box.layout()) is not None:
+            layout.invalidate()
         box.setDefaultButton(QMessageBox.StandardButton.Save)
         box.setEscapeButton(QMessageBox.StandardButton.Cancel)
         box.exec()

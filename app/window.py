@@ -379,8 +379,10 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
             return
         layer = self.document.layer(self.selected_id)
         editable = bool(layer and not layer.locked)
-        for key in ("duplicate", "flip_horizontal", "flip_vertical", "delete"):
+        for key in ("duplicate", "delete"):
             self.utility_buttons[key].setVisible(editable)
+        for key in ("flip_horizontal", "flip_vertical"):  # le rendu d'une forme ignore les retournements
+            self.utility_buttons[key].setVisible(editable and layer.kind != "shape")
         self.utility_buttons["lock"].setVisible(layer is not None)
         if layer is not None:
             self.utility_buttons["lock"].setText(
@@ -460,8 +462,9 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
         editable_widgets = [self.name_input, self.text_input, self.font_combo, self.font_size,
                             self.text_color_control, self.text_background_control,
                             self.text_alignment_control, self.curve_control,
-                            self.character_spacing, self.opacity_control, *self.inputs.values()]
-        widgets = [*editable_widgets, self.lock_btn, self.ratio_btn, self.reset_ratio_btn]
+                            self.character_spacing, self.opacity_control, self.ratio_btn, self.reset_ratio_btn,
+                            *self.inputs.values()]
+        widgets = [*editable_widgets, self.lock_btn]
         for w in widgets:
             w.setEnabled(layer is not None)
         if not layer:
@@ -710,9 +713,12 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
             if key in ("sx", "sy") and layer.lock_ratio:
                 other = "sy" if key == "sx" else "sx"
                 other_value = min(50.0, max(0.05, getattr(layer, other) * value / current))
-                self.mutate(PROPERTY_LABELS[key], lambda doc: (
-                    setattr(doc.layer(layer.id), key, value), setattr(doc.layer(layer.id), other, other_value)),
-                    layer.id)
+
+                def scale_both(doc):
+                    target = doc.layer(layer.id)
+                    setattr(target, key, value)
+                    setattr(target, other, other_value)
+                self.mutate(PROPERTY_LABELS[key], scale_both, layer.id)
                 return
         elif key == "name":
             value = self.name_input.text().strip()
@@ -1197,6 +1203,9 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
         if layer.locked:
             self.statusBar().showMessage("Déverrouillez le calque avant de le retourner", 3000)
             return
+        if layer.kind == "shape":
+            self.statusBar().showMessage("Une forme ne peut pas être retournée", 3000)
+            return
         self.mutate(description,
                     lambda doc: setattr(doc.layer(layer.id), attribute,
                                         not getattr(doc.layer(layer.id), attribute)), layer.id)
@@ -1230,8 +1239,8 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
         ratio_action.triggered.connect(self.toggle_lock_ratio)
         horizontal = menu.addAction("Retourner horizontalement")
         vertical = menu.addAction("Retourner verticalement")
-        horizontal.setEnabled(editable_layer)
-        vertical.setEnabled(editable_layer)
+        horizontal.setEnabled(editable_layer and layer.kind != "shape")
+        vertical.setEnabled(editable_layer and layer.kind != "shape")
         horizontal.triggered.connect(self.flip_layer_horizontal)
         vertical.triggered.connect(self.flip_layer_vertical)
         if self.selection_mask is not None:
