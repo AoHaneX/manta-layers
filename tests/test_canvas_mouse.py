@@ -66,7 +66,7 @@ def test_dragging_a_corner_handle_scales_the_layer(image_layer):
     assert (layer.x, layer.y) == pytest.approx((100, 60), abs=0.5)  # the opposite corner stays
 
 
-def test_a_locked_corner_keeps_the_ratio_but_a_side_handle_changes_one_axis(image_layer):
+def test_locked_handles_keep_the_ratio_and_shift_or_unlock_frees_one_axis(image_layer):
     window, layer_id = image_layer
     canvas = window.canvas
     item = canvas.graphic_for(layer_id)
@@ -79,8 +79,20 @@ def test_a_locked_corner_keeps_the_ratio_but_a_side_handle_changes_one_axis(imag
     side = item.mapToScene(canvas.local_handles(item)[5])  # milieu du bord droit
     mouse_drag(window, side, side + QPointF(40, 15))
     layer = window.document.layer(layer_id)
-    assert (layer.sx, layer.sy) == pytest.approx((2, 1), abs=0.05)
-    assert (layer.x, layer.y) == pytest.approx((100, 60), abs=0.5)
+    assert (layer.sx, layer.sy) == pytest.approx((2, 2), abs=0.05)  # verrouillé : les deux axes
+    assert (layer.x, layer.y) == pytest.approx((100, 50), abs=0.5)  # centré sur le bord opposé
+    window.undo_stack.undo()
+    item = canvas.graphic_for(layer_id)
+    side = item.mapToScene(canvas.local_handles(item)[5])
+    mouse_drag(window, side, side + QPointF(40, 15), modifiers=Qt.KeyboardModifier.ShiftModifier)
+    layer = window.document.layer(layer_id)
+    assert (layer.sx, layer.sy) == pytest.approx((2, 1), abs=0.05)  # Maj : un seul axe
+    window.undo_stack.undo()
+    window.mutate("Déverrouiller", lambda doc: setattr(doc.layer(layer_id), "lock_ratio", False), layer_id)
+    item = canvas.graphic_for(layer_id)
+    side = item.mapToScene(canvas.local_handles(item)[5])
+    mouse_drag(window, side, side + QPointF(40, 15))
+    assert (window.document.layer(layer_id).sx, window.document.layer(layer_id).sy) == pytest.approx((2, 1), abs=0.05)
 
 
 def test_dragging_the_rotation_handle_turns_the_layer(image_layer):
@@ -185,6 +197,6 @@ def test_a_side_handle_follows_the_layer_rotation(image_layer):
     canvas = window.canvas
     item = canvas.graphic_for(layer_id)
     side = item.mapToScene(canvas.local_handles(item)[5])  # droite du calque, tourné vers le bas
-    mouse_drag(window, side, side + QPointF(0, 40))
+    mouse_drag(window, side, side + QPointF(0, 40), modifiers=Qt.KeyboardModifier.ShiftModifier)  # Maj : un axe
     layer = window.document.layer(layer_id)
     assert (layer.sx, layer.sy) == pytest.approx((2, 1), abs=0.05)
