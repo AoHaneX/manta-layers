@@ -822,7 +822,7 @@ def _animation_frame_pixmap(layer: Layer, document: Document, index: int) -> QPi
     try:
         assert layer.animation is not None
         frame = animation.frame_reader(layer.animation, document.assets[layer.animation]).frame(index)
-    except (ValueError, KeyError, AssertionError):
+    except (ValueError, KeyError, AssertionError, OSError, Image.DecompressionBombError):
         return layer_pixmap(layer, document, 0)
     if layer.mask:
         mask = selection.decode(document.assets[layer.mask])

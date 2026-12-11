@@ -119,6 +119,11 @@ class FrameReader:
 
     def _open(self) -> Image.Image:
         image = Image.open(BytesIO(self._contents), formats=("PNG",))
+        # Un projet forgé peut contenir une animation que l'import aurait refusée.
+        frames = getattr(image, "n_frames", 1)
+        if image.width * image.height > 8192 * 8192 or frames > MAX_FRAMES \
+                or frames * image.width * image.height > MAX_ANIMATION_PIXELS:
+            raise ValueError("Animation trop grande")
         self._first = _animation_frames(image).start
         return image
 
