@@ -378,3 +378,24 @@ def test_playback_bar_follows_the_style_and_starts_paused(window, composed):
     bar.slider.setValue(3000)  # dragging the slider
     QApplication.processEvents()
     assert window.animation_time_ms == 3000 and bar.time_label.text().startswith("3,00 s")
+
+
+def test_gif_instants_never_fall_before_their_frame_change(window):
+    document = Document(20, 20)
+    document.add_image_bytes(apng_bytes([RED, GREEN, BLUE], [33, 33, 34]), "a", center=False)
+    changes = frame_changes(document)
+    for start, _length in export_segments(document, quantum=10):
+        # L'image rendue à l'instant arrondi doit être celle du changement le plus proche en dessous.
+        assert start == 0 or any(0 <= start - change < 10 for change in changes)
+
+
+def test_a_forged_animation_larger_than_the_limits_is_refused():
+    big = animation.FrameReader("k", _png_with_size(9000, 9000))
+    with pytest.raises(ValueError):
+        big.frame(0)
+
+
+def _png_with_size(width, height):
+    buffer = io.BytesIO()
+    Image.new("1", (width, height)).save(buffer, "PNG")
+    return buffer.getvalue()

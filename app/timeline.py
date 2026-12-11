@@ -61,7 +61,7 @@ def export_segments(document: Document, quantum: int = 1, minimum: int = 20) -> 
     end = document_duration(document)
     if end <= 0:
         return [(0, 0)]
-    instants = sorted({round(change / quantum) * quantum for change in frame_changes(document)} | {0})
+    instants = sorted({-(-change // quantum) * quantum for change in frame_changes(document)} | {0})
     instants = [instant for instant in instants if instant < end]
     segments: list[tuple[int, int]] = []
     for index, instant in enumerate(instants):
