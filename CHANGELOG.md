@@ -2,7 +2,7 @@
 
 Chaque section `## X.Y.Z` devient la partie « Nouveautés » des notes de la release GitHub `vX.Y.Z` (`packaging/reefkit_release.py`).
 
-## Non publié
+## 1.2.0 — 11 décembre 2026
 
 ### Redimensionnement
 - Huit poignées : aux quatre coins s'ajoutent quatre petites sphères au milieu des bords, pour agrandir ou réduire depuis un bord sans bouger le bord opposé.
