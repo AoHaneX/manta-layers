@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import warnings
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import asdict, dataclass, field, fields
 from io import BytesIO
 from math import isfinite
@@ -168,6 +168,21 @@ class Layer:
     stroke_width: float = 0.0
     corner_radius: float = 0.0
     polygon_sides: int = 6
+
+    def clone(self) -> Layer:
+        """Independent copy, much cheaper than deepcopy for heavily edited layers.
+
+        Eraser strokes and fills are only ever appended to their list or replaced by new
+        dicts, never edited in place: copying the lists is enough and they share the dicts.
+        """
+        other = copy(self)
+        other.path_controls = deepcopy(self.path_controls)
+        other.text_warp = deepcopy(self.text_warp)
+        other.color_replacements = dict(self.color_replacements)
+        other.color_fills = list(self.color_fills)
+        other.eraser_strokes = list(self.eraser_strokes)
+        other.frame_durations = list(self.frame_durations)
+        return other
 
     @property
     def is_animated(self) -> bool:
@@ -368,7 +383,7 @@ class Document:
         self.width, self.height = width, height
 
     def clone(self) -> Document:
-        return Document(self.width, self.height, self.background, deepcopy(self.layers), self.assets.copy(),
+        return Document(self.width, self.height, self.background, [layer.clone() for layer in self.layers], self.assets.copy(),
                         deepcopy(self.folders))
 
     def layer(self, layer_id: str | None) -> Layer | None:
