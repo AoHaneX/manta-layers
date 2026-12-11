@@ -734,6 +734,11 @@ class CanvasView(QGraphicsView):
                 local_dy = self.corner_local.y() - self.fixed_local.y()
                 sx = max(0.05, min(50, dx / local_dx))
                 sy = max(0.05, min(50, dy / local_dy))
+                if old.lock_ratio:
+                    # Même facteur sur les deux axes : moyenne géométrique des deux demandes.
+                    factor = ((sx / old.sx) * (sy / old.sy)) ** 0.5
+                    factor = max(0.05 / min(old.sx, old.sy), min(50 / max(old.sx, old.sy), factor))
+                    sx, sy = old.sx * factor, old.sy * factor
                 self.drag_geometry = (sx, sy, old.rotation)
                 set_item_geometry(item, sx, sy, old.rotation)
                 off_x = cos(r)*sx*self.fixed_local.x() - sin(r)*sy*self.fixed_local.y()

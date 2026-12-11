@@ -43,7 +43,7 @@ from .graphics import (
     resolve_font_family,
     set_scene_time,
 )
-from .icons import sidebar_arrow_icon
+from .icons import lock_icon, sidebar_arrow_icon
 from .layer_flows import LayerFlowsMixin
 from .layer_panel import FOLDER_ROLE, build_folder_row, build_layer_row
 from .model import MAX_LAYERS, Document, Layer
@@ -461,7 +461,7 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
                             self.text_color_control, self.text_background_control,
                             self.text_alignment_control, self.curve_control,
                             self.character_spacing, self.opacity_control, *self.inputs.values()]
-        widgets = [*editable_widgets, self.lock_btn]
+        widgets = [*editable_widgets, self.lock_btn, self.ratio_btn]
         for w in widgets:
             w.setEnabled(layer is not None)
         if not layer:
@@ -477,6 +477,9 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
             w.setEnabled(not layer.locked)
         for key, spin in self.inputs.items():
             spin.setValue(getattr(layer, key))
+        self.ratio_btn.setChecked(layer.lock_ratio)
+        self.ratio_btn.setIcon(lock_icon(layer.lock_ratio))
+        self.ratio_btn.setText("Proportions verrouillées" if layer.lock_ratio else "Verrouiller les proportions")
         self.opacity_control.set_value(round(layer.opacity * 100))
         self.text_input.setPlainText(layer.text)
         for w in (self.text_input, self.font_combo, self.font_size,
@@ -705,6 +708,13 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
             if not low <= current <= high and spin.value() == min(high, max(low, current)):
                 return  # the field only shows the clamped value: leaving it changes nothing
             value = spin.value()
+            if key in ("sx", "sy") and layer.lock_ratio:
+                other = "sy" if key == "sx" else "sx"
+                other_value = min(50.0, max(0.05, getattr(layer, other) * value / current))
+                self.mutate(PROPERTY_LABELS[key], lambda doc: (
+                    setattr(doc.layer(layer.id), key, value), setattr(doc.layer(layer.id), other, other_value)),
+                    layer.id)
+                return
         elif key == "name":
             value = self.name_input.text().strip()
             if not value:
@@ -1049,6 +1059,15 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
             description = "Déverrouiller le calque" if layer.locked else "Verrouiller le calque"
             self.mutate(description, lambda doc: setattr(doc.layer(layer.id), "locked", not layer.locked), layer.id)
 
+    def toggle_lock_ratio(self):
+        layer = self.document.layer(self.selected_id)
+        if layer and not layer.locked:
+            description = "Déverrouiller les proportions" if layer.lock_ratio else "Verrouiller les proportions"
+            self.mutate(description, lambda doc: setattr(doc.layer(layer.id), "lock_ratio", not layer.lock_ratio),
+                        layer.id)
+        else:
+            self._refresh_properties()  # le bouton coché par le clic revient à l'état réel
+
     def selected_image_item(self):
         scene = self.canvas.scene()
         if scene is None:
@@ -1198,6 +1217,10 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
         lock_action = menu.addAction("Déverrouiller" if layer and layer.locked else "Verrouiller")
         lock_action.setEnabled(layer is not None)
         lock_action.triggered.connect(self.toggle_lock)
+        ratio_action = menu.addAction(
+            "Déverrouiller les proportions" if layer and layer.lock_ratio else "Verrouiller les proportions")
+        ratio_action.setEnabled(editable_layer)
+        ratio_action.triggered.connect(self.toggle_lock_ratio)
         horizontal = menu.addAction("Retourner horizontalement")
         vertical = menu.addAction("Retourner verticalement")
         horizontal.setEnabled(editable_layer)

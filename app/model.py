@@ -129,6 +129,8 @@ class Layer:
     opacity: float = 1.0
     visible: bool = True
     locked: bool = False
+    # Proportions verrouillées : redimensionner garde le rapport échelle Y / échelle X.
+    lock_ratio: bool = False
     flip_horizontal: bool = False
     flip_vertical: bool = False
     color_replacements: dict[str, str] = field(default_factory=dict)
@@ -183,7 +185,7 @@ class Layer:
         for name in ("name", "text", "font_family"):
             if not isinstance(getattr(layer, name), str):
                 setattr(layer, name, getattr(defaults, name))
-        for name in ("visible", "locked", "flip_horizontal", "flip_vertical", "show_curve_guide"):
+        for name in ("visible", "locked", "lock_ratio", "flip_horizontal", "flip_vertical", "show_curve_guide"):
             if not isinstance(getattr(layer, name), bool):
                 setattr(layer, name, getattr(defaults, name))
         layer.x = _number(layer.x, 0.0)

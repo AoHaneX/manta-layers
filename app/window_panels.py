@@ -644,6 +644,12 @@ class WindowPanelsMixin(_WindowBase):
             w.editingFinished.connect(lambda key=key: self.commit_property(key))
             self.property_form.addRow(label, w)
             self.inputs[key] = w
+            if key == "sy":
+                self.ratio_btn = QPushButton("Verrouiller les proportions")
+                self.ratio_btn.setCheckable(True)
+                self.ratio_btn.setIconSize(QSize(18, 18))
+                self.ratio_btn.clicked.connect(lambda _checked=False: self.toggle_lock_ratio())
+                self.property_form.addRow("Proportions", self.ratio_btn)
         self.name_input = QLineEdit()
         self.name_input.editingFinished.connect(lambda: self.commit_property("name"))
         self.property_form.insertRow(0, "Nom du calque", self.name_input)
