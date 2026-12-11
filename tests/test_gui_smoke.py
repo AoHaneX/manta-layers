@@ -297,6 +297,19 @@ class GuiSmokeTests(unittest.TestCase):
         win.tabs.setCurrentIndex(0)
         self.assertEqual(win.selected_id, layer.id)
 
+    def test_locked_ratio_scales_both_axes(self):
+        win = self.make_window()
+        layer = next(layer for layer in win.document.layers if layer.kind == "image")
+        win.mutate("Échelle", lambda doc: (setattr(doc.layer(layer.id), "sx", 1.0),
+                                           setattr(doc.layer(layer.id), "sy", 2.0)), layer.id)
+        win.select_layer(layer.id)
+        win.toggle_lock_ratio()
+        win.inputs["sx"].setValue(2.0)
+        win.commit_property("sx")
+        edited = win.document.layer(layer.id)
+        self.assertTrue(edited.lock_ratio)
+        self.assertEqual((edited.sx, edited.sy), (2.0, 4.0))
+
     def test_property_edit_does_not_round_other_fields(self):
         win = self.make_window()
         layer = next(layer for layer in win.document.layers if layer.kind == "image")
