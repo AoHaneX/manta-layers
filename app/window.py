@@ -461,7 +461,7 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
                             self.text_color_control, self.text_background_control,
                             self.text_alignment_control, self.curve_control,
                             self.character_spacing, self.opacity_control, *self.inputs.values()]
-        widgets = [*editable_widgets, self.lock_btn, self.ratio_btn]
+        widgets = [*editable_widgets, self.lock_btn, self.ratio_btn, self.reset_ratio_btn]
         for w in widgets:
             w.setEnabled(layer is not None)
         if not layer:
@@ -1067,6 +1067,14 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
                         layer.id)
         else:
             self._refresh_properties()  # le bouton coché par le clic revient à l'état réel
+
+    def reset_ratio(self):
+        layer = self.document.layer(self.selected_id)
+        if layer and not layer.locked and (layer.sx, layer.sy) != (1.0, 1.0):
+            def reset(doc):
+                target = doc.layer(layer.id)
+                target.sx = target.sy = 1.0
+            self.mutate("Réinitialiser les proportions", reset, layer.id)
 
     def selected_image_item(self):
         scene = self.canvas.scene()
