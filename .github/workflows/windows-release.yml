@@ -2,7 +2,7 @@ name: Windows release
 
 # ReefKit release convention, read by ReefKit Launcher (packaging/reefkit_release.py):
 #   MantaLayers-vX.Y.Z-win64.zip, MantaLayers-vX.Y.Z-setup.exe, SHA256SUMS.txt, Markdown notes.
-# - Pull request or push to master touching the packaging, or manual run: test, build and launch;
+# - Pull request or push to master touching the packaging, the code or the tests, or manual run: test, build and launch;
 #   nothing is published.
 # - Tag vX.Y.Z (any future version): the same, then a DRAFT release. Publishing it stays manual.
 #   An existing draft only receives the standard files; a published release (v1.0.0 included)
@@ -15,12 +15,18 @@ on:
       - 'packaging/**'
       - 'requirements*.txt'
       - 'CHANGELOG.md'
+      - 'app/**'
+      - 'tests/**'
+      - 'main.py'
   push:
     branches:
       - master
     paths:
       - '.github/workflows/windows-release.yml'
       - 'packaging/**'
+      - 'app/**'
+      - 'tests/**'
+      - 'main.py'
     tags:
       - 'v*.*.*'
 
