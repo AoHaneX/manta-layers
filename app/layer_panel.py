@@ -5,6 +5,7 @@ the document and every undoable change.
 """
 from __future__ import annotations
 
+from html import escape
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QSize, Qt
@@ -34,7 +35,7 @@ class FolderNameButton(QPushButton):
         self._window = window
         self._folder_id = folder.id
         self.setObjectName("layerName")
-        self.setToolTip(f"{folder.name} · double-clic pour renommer")
+        self.setToolTip(f"{escape(folder.name)} · double-clic pour renommer")  # nom venant d'un projet : pas de HTML
         self.setFlat(True)
         self.setMinimumWidth(0)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
@@ -100,7 +101,7 @@ def build_layer_row(window: MainWindow, layer: Layer, checked: bool) -> QWidget:
     layout.addWidget(kind)
     name = QPushButton(layer.name)
     name.setObjectName("layerName")
-    name.setToolTip(f"{layer.name} · Ctrl+clic pour l'ajouter à la sélection multiple")
+    name.setToolTip(f"{escape(layer.name)} · Ctrl+clic pour l'ajouter à la sélection multiple")
     name.setFlat(True)
     name.setMinimumWidth(0)
     name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
