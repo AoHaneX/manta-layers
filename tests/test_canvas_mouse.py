@@ -66,6 +66,23 @@ def test_dragging_a_corner_handle_scales_the_layer(image_layer):
     assert (layer.x, layer.y) == pytest.approx((100, 60), abs=0.5)  # the opposite corner stays
 
 
+def test_a_locked_corner_keeps_the_ratio_but_a_side_handle_changes_one_axis(image_layer):
+    window, layer_id = image_layer
+    canvas = window.canvas
+    item = canvas.graphic_for(layer_id)
+    corner = item.mapToScene(canvas.local_handles(item)[2])
+    mouse_drag(window, corner, corner + QPointF(40, 0))
+    layer = window.document.layer(layer_id)
+    assert layer.sx == pytest.approx(layer.sy, abs=0.01) and layer.sx > 1
+    window.undo_stack.undo()
+    item = canvas.graphic_for(layer_id)
+    side = item.mapToScene(canvas.local_handles(item)[5])  # milieu du bord droit
+    mouse_drag(window, side, side + QPointF(40, 15))
+    layer = window.document.layer(layer_id)
+    assert (layer.sx, layer.sy) == pytest.approx((2, 1), abs=0.05)
+    assert (layer.x, layer.y) == pytest.approx((100, 60), abs=0.5)
+
+
 def test_dragging_the_rotation_handle_turns_the_layer(image_layer):
     window, layer_id = image_layer
     canvas = window.canvas

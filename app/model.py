@@ -130,7 +130,7 @@ class Layer:
     visible: bool = True
     locked: bool = False
     # Proportions verrouillées : redimensionner garde le rapport échelle Y / échelle X.
-    lock_ratio: bool = False
+    lock_ratio: bool = True
     flip_horizontal: bool = False
     flip_vertical: bool = False
     color_replacements: dict[str, str] = field(default_factory=dict)

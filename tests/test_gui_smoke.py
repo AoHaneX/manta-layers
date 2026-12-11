@@ -303,12 +303,14 @@ class GuiSmokeTests(unittest.TestCase):
         win.mutate("Échelle", lambda doc: (setattr(doc.layer(layer.id), "sx", 1.0),
                                            setattr(doc.layer(layer.id), "sy", 2.0)), layer.id)
         win.select_layer(layer.id)
-        win.toggle_lock_ratio()
+        self.assertTrue(win.document.layer(layer.id).lock_ratio)  # verrouillé par défaut
         win.inputs["sx"].setValue(2.0)
         win.commit_property("sx")
         edited = win.document.layer(layer.id)
-        self.assertTrue(edited.lock_ratio)
         self.assertEqual((edited.sx, edited.sy), (2.0, 4.0))
+        win.reset_ratio()
+        reset = win.document.layer(layer.id)
+        self.assertEqual((reset.sx, reset.sy), (1.0, 1.0))
 
     def test_property_edit_does_not_round_other_fields(self):
         win = self.make_window()

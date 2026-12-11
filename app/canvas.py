@@ -136,7 +136,13 @@ class CanvasView(QGraphicsView):
     def local_handles(self, item):
         bounds = item.boundingRect()
         x, y, w, h = bounds.x(), bounds.y(), bounds.width(), bounds.height()
-        return [QPointF(x, y), QPointF(x + w, y), QPointF(x + w, y + h), QPointF(x, y + h)]
+        # 0-3 : coins (proportions gardées si verrouillées) ; 4-7 : milieux haut, droite, bas, gauche (un seul axe).
+        return [QPointF(x, y), QPointF(x + w, y), QPointF(x + w, y + h), QPointF(x, y + h),
+                QPointF(x + w / 2, y), QPointF(x + w, y + h / 2), QPointF(x + w / 2, y + h), QPointF(x, y + h / 2)]
+
+    @staticmethod
+    def opposite_handle(index):
+        return (index + 2) % 4 if index < 4 else 4 + (index - 2) % 4
 
     def rotation_point(self, item):
         # Distance constante à l'écran, quels que soient l'échelle du calque et le zoom.
@@ -193,9 +199,12 @@ class CanvasView(QGraphicsView):
             size = 9 / factor
             painter.setBrush(QColor(COLORS["primary"]))
             painter.setPen(QPen(QColor(COLORS["background"]), 1 / factor))
-            for local in self.local_handles(item):
+            for index, local in enumerate(self.local_handles(item)):
                 p = item.mapToScene(local)
-                painter.drawRect(QRectF(p.x() - size/2, p.y() - size/2, size, size))
+                if index < 4:
+                    painter.drawRect(QRectF(p.x() - size/2, p.y() - size/2, size, size))
+                else:
+                    painter.drawEllipse(p, size/2, size/2)
             p = self.rotation_point(item)
             painter.setBrush(QColor(COLORS["rotation_handle"]))
             painter.drawEllipse(p, size/2, size/2)
@@ -558,7 +567,7 @@ class CanvasView(QGraphicsView):
                     if mode == "resize":
                         local = self.local_handles(item)
                         self.corner_local = local[handle]
-                        self.fixed_local = local[(handle + 2) % 4]
+                        self.fixed_local = local[self.opposite_handle(handle)]
                         self.fixed_world = item.mapToScene(self.fixed_local)
                     elif mode == "rotate":
                         self.fixed_center = item.mapToScene(item.boundingRect().center())
@@ -732,9 +741,10 @@ class CanvasView(QGraphicsView):
                 dy = -sin(r)*d.x() + cos(r)*d.y()
                 local_dx = self.corner_local.x() - self.fixed_local.x()
                 local_dy = self.corner_local.y() - self.fixed_local.y()
-                sx = max(0.05, min(50, dx / local_dx))
-                sy = max(0.05, min(50, dy / local_dy))
-                if old.lock_ratio:
+                # Une poignée de milieu ne change qu'un axe, même proportions verrouillées.
+                sx = max(0.05, min(50, dx / local_dx)) if abs(local_dx) > 1e-9 else old.sx
+                sy = max(0.05, min(50, dy / local_dy)) if abs(local_dy) > 1e-9 else old.sy
+                if old.lock_ratio and self.handle_index < 4:
                     # Même facteur sur les deux axes : moyenne géométrique des deux demandes.
                     factor = ((sx / old.sx) * (sy / old.sy)) ** 0.5
                     factor = max(0.05 / min(old.sx, old.sy), min(50 / max(old.sx, old.sy), factor))

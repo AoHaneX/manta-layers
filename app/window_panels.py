@@ -649,7 +649,13 @@ class WindowPanelsMixin(_WindowBase):
                 self.ratio_btn.setCheckable(True)
                 self.ratio_btn.setIconSize(QSize(18, 18))
                 self.ratio_btn.clicked.connect(lambda _checked=False: self.toggle_lock_ratio())
+                self.ratio_btn.setToolTip("Verrouillé, les coins gardent les proportions ; "
+                                          "les poignées rondes du milieu des bords les modifient quand même.")
                 self.property_form.addRow("Proportions", self.ratio_btn)
+                self.reset_ratio_btn = QPushButton("Réinitialiser les proportions")
+                self.reset_ratio_btn.setToolTip("Remet l'échelle X et l'échelle Y à 1")
+                self.reset_ratio_btn.clicked.connect(lambda _checked=False: self.reset_ratio())
+                self.property_form.addRow("", self.reset_ratio_btn)
         self.name_input = QLineEdit()
         self.name_input.editingFinished.connect(lambda: self.commit_property("name"))
         self.property_form.insertRow(0, "Nom du calque", self.name_input)
