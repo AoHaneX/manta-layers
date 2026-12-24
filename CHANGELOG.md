@@ -2,6 +2,19 @@
 
 Chaque section `## X.Y.Z` devient la partie « Nouveautés » des notes de la release GitHub `vX.Y.Z` (`packaging/reefkit_release.py`).
 
+## 1.3.0 — 24 décembre 2026
+
+### Interface locale MCP et ligne de commande
+- Nouvel exécutable `mcp\mantalayers-mcp.exe`, livré à côté de `MantaLayers.exe` (sans Python à installer) : un serveur MCP en entrée/sortie standard et une ligne de commande qui partagent les mêmes 19 outils, les mêmes validations et les mêmes règles de sécurité. Pas de fenêtre, pas de port réseau, aucune connexion.
+- Inspecter un projet (calques, dossiers, limites visuelles après transformation, polices manquantes, animations, intégrité), le valider, détecter débordements et chevauchements.
+- Préparer un lot d'opérations (34 opérations : images, animations, textes modifiables, formes, lignes, cadres, fonds, alignement, répartition, placement, dossiers, détourage par couleur, remplacement de texte ou d'image…) sans rien écrire, en voir l'aperçu (moteur de rendu de l'éditeur), puis l'appliquer dans une **nouvelle** version `.manta` : le projet source n'est jamais modifié ni écrasé, et son empreinte est vérifiée entre le plan et l'application.
+- Exporter en PNG, JPEG, WebP, GIF ou APNG, exporter des calques, produire jusqu'à 10 variantes d'un modèle.
+- Lecture seule par défaut ; dossiers autorisés explicites, vérifiés deux fois (chemins absolus, liens et jonctions suivis) ; limites sur les opérations, calques, pixels, images et archives ; archives `.manta` piégées refusées.
+- Voir `docs/MCP.md`. Connecteur correspondant dans ReefKit Tools (`mantalayers_*`).
+
+### Moteur
+- Nouvelle fonction `graphics.render_region` : rend une zone du document avec le moteur de l'éditeur.
+
 ## 1.2.0 — 11 décembre 2026
 
 ### Redimensionnement
