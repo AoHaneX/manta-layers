@@ -1,0 +1,2 @@
+# Local MCP server and CLI (python -m app.assistant). Not needed to run the editor itself.
+mcp>=2.3,<3

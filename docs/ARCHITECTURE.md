@@ -101,6 +101,16 @@ Un calque texte reste du texte : `text`, police, taille, couleur, et une traject
   - une copie impossible à écrire est signalée par `SessionRecovery.on_failure`, sur le thread de l'interface.
 - Limites d'un projet, identiques à l'écriture et à la relecture : 10 000 calques (`MAX_LAYERS`, aussi refusé à l'édition par `mutate`) et 64 Mo de manifeste (`MAX_MANIFEST_BYTES`), vérifiés par `save_project` avant d'écrire.
 
+## Interface assistant (MCP et ligne de commande)
+
+`app/assistant/` est une couche **sans interface** au-dessus du modèle (`Document`, `storage`) et du rendu (`graphics`) : aucun second lecteur ni écrivain `.manta`. Trois niveaux :
+
+- Service : `project.py` (lecture gardée contre les archives piégées, écriture dans un nouveau fichier relu et comparé, inspection, validation), `ops.py` (34 opérations pydantic, `extra="forbid"`, exécutées sur une copie de travail ; un lot est tout ou rien), `geometry.py` (limites visuelles par `graphics.layer_transform`), `render.py` (Qt sans fenêtre, aperçus, exports).
+- Outils : `tools.py` (19 outils typés, un seul `dispatch` avec contrôle de permission, validation et taille de réponse) ; `access.py` (dossiers autorisés, chemins réels, jamais d'écrasement, écriture exclusive).
+- Accès : `server.py` (MCP stdio) et `cli.py` (`serve`, `tools`, `call`) ne contiennent aucune logique d'outil.
+
+Qt : la plateforme `windows` est utilisée sous Windows parce que `offscreen` n'y a pas de base de polices (mesures de texte fausses) ; aucune fenêtre n'est jamais affichée. L'exécutable gelé (`packaging/mantalayers-mcp.spec`) est un ensemble séparé dans `mcp\`, avec le seul greffon `windows`. Voir [MCP.md](MCP.md).
+
 ## Tests
 
 ```bat

@@ -17,4 +17,5 @@
 - Format `.manta` : version 3 seulement si le projet contient des dossiers ou des formes (sinon version 2, lisible par les anciennes versions) ; tout nouveau champ doit rester facultatif.
 - Les membres d'un dossier restent contigus : passer par les méthodes de `Document` (`create_folder`, `move_layer`, `move_folder`, `remove_layers`, `normalize_folders`).
 - Phase suivante : Warp à points de contrôle (champ réservé `text_warp`).
+- `app/assistant/` (serveur MCP et CLI) partage le modèle et le rendu de l'éditeur : pas de second lecteur/écrivain `.manta`, jamais d'écrasement d'un projet, aucun réseau ni exécution de commande, toute option d'accès (dossiers, lecture seule) réservée à l'utilisateur ; chaque nouvel outil a un test et une entrée dans `docs/MCP.md` ; garder le catalogue d'outils de ReefKit Tools (`scripts/sync_mantalayers.py`) à jour.
 - Ne pas introduire d'API distante, de télémétrie ni de comptes utilisateur sans demande explicite.

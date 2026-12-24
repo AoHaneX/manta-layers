@@ -931,6 +931,22 @@ def render_at(document: Document, time_ms: float) -> Image.Image:
     return qimage_to_pil(render_document(document, time_ms=time_ms))
 
 
+def render_region(document: Document, region: QRectF, size: QSize, time_ms: float = 0) -> QImage:
+    """A part of the document, ``region`` in document pixels, drawn at ``size`` (same painter settings as above).
+
+    Used by the headless assistant interface: the pixels are those of the editor's own render.
+    """
+    scene = make_scene(document, interactive=False, time_ms=time_ms)
+    image = QImage(size.width(), size.height(), QImage.Format.Format_RGBA8888)
+    image.fill(QColor(document.background) if document.background else Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, size.width() != region.width())
+    scene.render(painter, QRectF(0, 0, size.width(), size.height()), region)
+    painter.end()
+    return image
+
+
 def _paint_scene(scene: QGraphicsScene, document: Document, fit: QSize | None) -> QImage:
     width, height = document.width, document.height
     if fit is not None:
