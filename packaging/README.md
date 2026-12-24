@@ -38,6 +38,12 @@ La version vient de `app/__init__.py`.
 
 Les dossiers `build\` et `dist\` sont ignorés par Git.
 
+## Serveur MCP (`mcp\mantalayers-mcp.exe`)
+
+`build.ps1` construit aussi `mantalayers-mcp.spec` : un exécutable **console** dans son propre dossier (Python, Qt Core/Gui/Widgets avec le seul greffon `windows`, Pillow, SDK MCP), déplacé dans `<application>\mcp\` avant l'archive et l'installeur (l'installeur supprime `{app}\mcp` à chaque mise à jour). Environ 90 Mo de plus.
+
+Après l'archive, `verify_mcp.py` extrait le ZIP dans un dossier avec espaces et accents, sans Python dans le `PATH` et avec un profil temporaire, lance l'exécutable, dialogue en MCP (liste des outils, création d'un projet, aperçu) et échoue sinon. Les tests `tests\test_assistant_stdio.py` peuvent viser l'exécutable avec `MANTALAYERS_MCP_EXE`. Dépendances épinglées dans `requirements-build.txt` ; textes des licences dans `licenses\mcp\`.
+
 ## Ce que contient la build
 
 | Élément | Contenu |

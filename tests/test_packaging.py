@@ -40,9 +40,17 @@ def test_license_texts_are_collected(tmp_path, monkeypatch):
     collector = _load_collector()
     # PyInstaller is only installed in the build environment.
     monkeypatch.setattr(collector, "PACKAGE_LICENSES", [("pillow", "LICENSE", "Pillow-LICENSE.txt")])
+    monkeypatch.setattr(collector, "MCP_PACKAGES", [])  # the MCP server's libraries are only installed for development
     names = sorted(path.name for path in collector.collect(tmp_path / "licenses"))
     assert names == ["GPL-3.0.txt", "LGPL-3.0.txt", "Pillow-LICENSE.txt", "Python-LICENSE.txt"]
     assert "libjpeg-turbo" in (tmp_path / "licenses" / "Pillow-LICENSE.txt").read_text(encoding="utf-8")
+
+
+def test_notices_of_the_mcp_libraries_are_collected(tmp_path, monkeypatch):
+    collector = _load_collector()
+    monkeypatch.setattr(collector, "MCP_PACKAGES", ["pillow", "not-a-installed-package"])  # absent ones are skipped
+    names = [path.name for path in collector.bundled_notices(tmp_path / "mcp")]
+    assert names and all(name.startswith("pillow-") for name in names)
 
 
 def test_a_missing_license_stops_the_build(tmp_path, monkeypatch):

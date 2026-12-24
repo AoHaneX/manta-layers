@@ -75,6 +75,15 @@ Invoke-Checked $VenvPython @("-m", "PyInstaller", "--noconfirm", "--clean",
     "--distpath", $DistDir, "--workpath", (Join-Path $BuildDir "pyinstaller"),
     (Join-Path $PSScriptRoot "MantaLayers.spec"))
 
+# The local MCP server and command line: its own console bundle in <app>\mcp (ReefKit Tools looks for it there).
+Write-Host "PyInstaller (serveur MCP)..."
+$McpDir = Join-Path $DistDir "mantalayers-mcp"
+if (Test-Path $McpDir) { Remove-Item -Recurse -Force $McpDir }
+Invoke-Checked $VenvPython @("-m", "PyInstaller", "--noconfirm", "--clean",
+    "--distpath", $DistDir, "--workpath", (Join-Path $BuildDir "pyinstaller-mcp"),
+    (Join-Path $PSScriptRoot "mantalayers-mcp.spec"))
+Move-Item $McpDir (Join-Path $AppDir "mcp")
+
 # Licences next to the executable: MIT for the code, reserved rights for the artwork,
 # the notices of the bundled libraries and their full texts (exact bundled versions).
 Copy-Item (Join-Path $Root "LICENSE") (Join-Path $AppDir "LICENSE.txt")
@@ -103,6 +112,8 @@ if (-not $SkipInstaller) {
 $FinalizeArguments = @($ReleaseTool, "finalize", "--dir", $ReleaseDir) + $TagArguments
 if ($SkipInstaller) { $FinalizeArguments += "--allow-missing-installer" }
 Invoke-Checked $VenvPython $FinalizeArguments
+# Start the MCP server from the extracted archive and talk to it over stdio (no Python on the PATH, accented folder).
+Invoke-Checked $VenvPython @((Join-Path $PSScriptRoot "verify_mcp.py"), "--zip", $PortableZip)
 # Start the application from the extracted archive, without Python on the PATH and with a
 # temporary user profile, as ReefKit Launcher will: the user's own data is not touched.
 Invoke-Checked $VenvPython @($ReleaseTool, "smoke", "--dir", $ReleaseDir)
