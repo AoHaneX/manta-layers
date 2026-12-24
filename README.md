@@ -85,6 +85,10 @@ Le [guide d'utilisation](docs/GUIDE.md) détaille chaque manipulation.
 
 Les touches d'outil (`M`, `W`, `L`, `E`, `T`, `[`, `]`, flèches, `Entrée`, `Retour arrière`) agissent quand le canvas a le focus.
 
+## Interface MCP et ligne de commande
+
+Depuis la version 1.3.0, `mcp\mantalayers-mcp.exe` (livré à côté de l'application, sans fenêtre ni réseau) permet à un assistant IA ou à un script d'**inspecter**, de **modifier par lot**, de **prévisualiser** et d'**exporter** des projets `.manta` avec le moteur de l'éditeur. Les projets existants ne sont jamais modifiés : chaque lot produit un nouveau fichier, que vous rouvrez normalement dans Manta Layers. Lecture seule par défaut, dossiers autorisés explicites. Le connecteur `manta-layers` de ReefKit Tools le branche aux assistants sans configuration manuelle. Guide, outils, exemples et limites : [`docs/MCP.md`](docs/MCP.md).
+
 ## Format `.manta`
 
 Un projet `.manta` est une archive ZIP qui contient un fichier `manifest.json` et les images sources en PNG. On peut l'ouvrir avec 7-Zip.
