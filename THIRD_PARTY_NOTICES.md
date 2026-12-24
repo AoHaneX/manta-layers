@@ -14,6 +14,9 @@ Les textes complets sont livrés dans le dossier `licenses\` de l'application in
 | Pillow, avec brotli, FreeType, HarfBuzz, Little CMS, libavif, libjpeg-turbo, libpng, libwebp, OpenJPEG, LibTIFF, xz et zlib-ng | 13.0.0 | MIT-CMU, plus les licences de ces bibliothèques | `_internal\PIL\` | `licenses\Pillow-LICENSE.txt` |
 | Chargeur de PyInstaller (bootloader) | 6.16.0 | GPL v2 ou ultérieure, avec exception autorisant la distribution de programmes construits | `MantaLayers.exe` | `licenses\PyInstaller-COPYING.txt` |
 | Microsoft Visual C++ Runtime | 14.x | Microsoft Distributable Code (termes de licence de Visual Studio) | `_internal\VCRUNTIME140*.dll`, `_internal\PySide6\MSVCP140*.dll` | Conditions rappelées dans `licenses\Python-LICENSE.txt` |
+| Serveur MCP (`mcp\\mantalayers-mcp.exe`) : SDK MCP, Pydantic, AnyIO, Starlette, jsonschema, cryptography et leurs dépendances (liste dans `packaging\\requirements-build.txt`) | voir le fichier | MIT, BSD ou Apache 2.0 selon le paquet | `mcp\\_internal\\` | `licenses\\mcp\\` (un fichier par paquet) |
+
+Le dossier `mcp\\` est un second ensemble autonome (Python, Qt Core/Gui/Widgets avec le seul greffon « windows », Pillow) : les lignes ci-dessus s'y appliquent aussi, avec les mêmes textes.
 
 Les versions correspondent à `packaging\requirements-build.txt`. Ce tableau est à mettre à jour avec ce fichier.
 

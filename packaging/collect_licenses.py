@@ -20,6 +20,32 @@ PACKAGE_LICENSES = [
 ]
 
 
+# Libraries of the MCP server bundle (mcp\\): every license or notice file in their metadata is copied to licenses\\mcp\\.
+MCP_PACKAGES = [
+    "mcp", "mcp-types", "pydantic", "pydantic-core", "annotated-types", "typing-extensions", "typing-inspection",
+    "anyio", "idna", "jsonschema", "jsonschema-specifications", "referencing", "rpds-py", "attrs", "httpx2",
+    "httpcore2", "h11", "starlette", "sse-starlette", "uvicorn", "click", "python-multipart", "pyjwt",
+    "cryptography", "cffi", "pycparser", "opentelemetry-api", "truststore", "pywin32",
+]
+
+
+def bundled_notices(destination: Path) -> list[Path]:
+    written = []
+    for name in MCP_PACKAGES:
+        try:
+            files = metadata.distribution(name).files or []
+        except metadata.PackageNotFoundError:
+            continue  # a dependency of another SDK version: only what is installed is bundled
+        for entry in files:
+            stem = entry.name.upper()
+            if "dist-info" in str(entry) and stem.startswith(("LICENSE", "COPYING", "NOTICE", "AUTHORS")) and "." not in stem[:1]:
+                source = Path(str(entry.locate()))
+                if source.is_file():
+                    destination.mkdir(parents=True, exist_ok=True)
+                    written.append(Path(shutil.copyfile(source, destination / f"{name}-{entry.name}")))
+    return written
+
+
 def package_license(distribution: str, file_name: str) -> Path:
     files = metadata.distribution(distribution).files or []
     for entry in files:
@@ -38,6 +64,7 @@ def collect(destination: Path) -> list[Path]:
         if not source.is_file():
             raise FileNotFoundError(f"Licence introuvable : {source}")
         written.append(Path(shutil.copyfile(source, destination / target)))
+    written += bundled_notices(destination / "mcp")
     return written
 
 
