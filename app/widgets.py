@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QMimeData, QPoint, QSize, Qt, Signal
-from PySide6.QtGui import QDrag, QPainter, QPixmap
+from PySide6.QtGui import QColor, QDrag, QFontMetrics, QPainter, QPalette, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
@@ -14,10 +14,14 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QSlider,
     QSpinBox,
+    QStyle,
+    QStyledItemDelegate,
     QToolButton,
     QWidget,
 )
 from shiboken6 import isValid
+
+from .theme import COLORS
 
 if TYPE_CHECKING:
     from .window import MainWindow
@@ -317,3 +321,45 @@ class SidebarBackground(QWidget):
         painter = QPainter(self)
         # Ancrage bas-gauche : le sol marin reste visible en petit format.
         painter.drawPixmap(0, self.height() - self._scaled.height(), self._scaled)
+
+
+class HistoryDelegate(QStyledItemDelegate):
+    """History rows: action name on the left, time on the right.
+
+    Steps that were undone (after the current one) are dimmed.
+    """
+
+    TIME_GAP = 14  # px between the name and the time, and right padding
+
+    def __init__(self, stack, parent=None):
+        super().__init__(parent)
+        self._stack = stack
+
+    def _time_text(self, row: int) -> str:
+        """Row 0 is the initial document; row n is the stack's command n - 1."""
+        command = self._stack.command(row - 1) if row > 0 else None
+        when = getattr(command, "when", None)
+        return when.strftime("%H:%M:%S") if when else ""
+
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        if index.row() > self._stack.index():
+            option.palette.setColor(QPalette.ColorRole.Text, QColor(COLORS["disabled"]))
+            option.font.setItalic(True)
+        # Elide the name ourselves so it never runs under the time.
+        time_width = QFontMetrics(option.font).horizontalAdvance(self._time_text(index.row()))
+        room = option.rect.width() - 2 * self.TIME_GAP - time_width - 8
+        option.text = QFontMetrics(option.font).elidedText(option.text, Qt.TextElideMode.ElideRight, max(room, 20))
+
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+        text = self._time_text(index.row())
+        if not text:
+            return
+        painter.save()
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        undone = index.row() > self._stack.index()
+        painter.setPen(QColor(COLORS["primary_hover"] if selected else COLORS["disabled"] if undone else COLORS["muted"]))
+        painter.drawText(option.rect.adjusted(0, 0, -self.TIME_GAP, 0),
+                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, text)
+        painter.restore()

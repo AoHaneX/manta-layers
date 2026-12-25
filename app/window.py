@@ -1474,7 +1474,9 @@ class MainWindow(DocumentFlowsMixin, LayerFlowsMixin, TextFlowsMixin, SelectionF
         self.setWindowTitle(f"{name}{modified} — Manta Layers {__version__} | ReefKit")
 
     def update_zoom(self):
-        self.zoom_label.setText(f"{self.canvas.transform().m11() * 100:.0f} %")
+        zoom = self.canvas.transform().m11()
+        self.zoom_label.setText(f"{zoom * 100:.0f} %")
+        self.zoom_bar.show_zoom(zoom)
 
     def change_zoom(self, factor):
         self.canvas.zoom_by(factor)
