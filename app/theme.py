@@ -17,6 +17,7 @@ COLORS = {
     "danger": "#F07178",
     "danger_pressed": "#C95760",
     "disabled": "#587887",
+    "selection": "#114F70",
     # Zone de travail du canvas et accessoires d'édition.
     "canvas": "#071221",
     "canvas_border": "#4A6883",
@@ -72,6 +73,9 @@ QScrollArea#rightPanelScroll QScrollBar::handle:vertical {{
 QScrollArea#rightPanelScroll QScrollBar::handle:vertical:hover {{
     background: {COLORS['primary_hover']};
 }}
+QScrollArea#rightPanelScroll QScrollBar::handle:vertical:disabled {{
+    background: transparent;
+}}
 QScrollArea#rightPanelScroll QScrollBar::add-line:vertical,
 QScrollArea#rightPanelScroll QScrollBar::sub-line:vertical {{
     height: 0;
@@ -93,6 +97,9 @@ QScrollArea#leftPanelScroll QScrollBar::handle:vertical {{
     background: {COLORS['primary']};
     min-height: 34px;
     border-radius: 3px;
+}}
+QScrollArea#leftPanelScroll QScrollBar::handle:vertical:disabled {{
+    background: transparent;
 }}
 QScrollArea#leftPanelScroll QScrollBar::add-line:vertical,
 QScrollArea#leftPanelScroll QScrollBar::sub-line:vertical {{
@@ -332,6 +339,28 @@ QListWidget::item:selected, QUndoView::item:selected {{
     background: {COLORS['primary_pressed']};
     color: {COLORS['text']};
 }}
+/* History: flat dark list inside the tab frame, hairline rows, current step accented. */
+QUndoView#historyView {{
+    background: {COLORS['background']};
+    alternate-background-color: {COLORS['panel']};
+    border: none;
+    border-radius: {RADIUS['control']}px;
+    padding: 2px;
+}}
+QUndoView#historyView::item {{
+    padding: 8px 10px;
+    border-radius: 0;
+    border-bottom: 1px solid {COLORS['panel']};
+}}
+QUndoView#historyView::item:hover {{ background: {COLORS['field']}; }}
+QUndoView#historyView::item:selected {{
+    background: {COLORS['selection']};
+    color: {COLORS['primary_hover']};
+    border-left: 3px solid {COLORS['primary']};
+    padding-left: 7px;
+    font-weight: 600;
+}}
+QUndoView#historyView:focus {{ border: none; }}
 QListWidget:focus, QUndoView:focus {{ border: 2px solid {COLORS['primary']}; }}
 QTabWidget::pane {{
     background: transparent;
@@ -368,6 +397,31 @@ QCheckBox::indicator:checked {{
     background: {COLORS['primary']};
     border-color: {COLORS['primary_hover']};
 }}
+QToolButton#zoomButton {{
+    background: rgba(0, 25, 45, 215);
+    border: 1px solid {COLORS['border']};
+    border-radius: {RADIUS['control']}px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 0;
+}}
+QToolButton#zoomButton[compact="true"] {{ font-size: 12px; }}
+QToolButton#zoomButton:hover {{ background: {COLORS['field']}; border-color: {COLORS['primary']}; }}
+QSlider#zoomSlider::groove:vertical {{
+    width: 4px;
+    background: {COLORS['muted']};
+    border: 1px solid rgba(0, 25, 45, 190);
+    border-radius: 3px;
+}}
+QSlider#zoomSlider::add-page:vertical {{ background: {COLORS['primary_pressed']}; border-radius: 2px; }}
+QSlider#zoomSlider::handle:vertical {{
+    background: {COLORS['primary']};
+    border: 2px solid {COLORS['background']};
+    height: 14px;
+    margin: 0 -7px;
+    border-radius: 9px;
+}}
+QSlider#zoomSlider::handle:vertical:hover {{ background: {COLORS['primary_hover']}; }}
 QSplitter::handle {{ background: {COLORS['border']}; width: 1px; }}
 QLabel#brandTitle {{
     font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
@@ -379,7 +433,7 @@ QLabel#sectionTitle {{
     font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
     font-weight: 600;
     font-size: 13px;
-    color: {COLORS['primary']};
+    color: {COLORS['sidebar_ink']};
     margin-top: 8px;
 }}
 QLabel#muted {{ color: {COLORS['muted']}; }}

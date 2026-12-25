@@ -34,14 +34,24 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .canvas import CanvasView
+from .canvas import MIN_ZOOM, CanvasView
+from .graphics import MAX_ZOOM
 from .icons import alignment_icon, color_tool_icon, history_arrow_icon, sidebar_arrow_icon
+from .mascot import MascotFlight, MascotLabel
 from .model import MAX_DIMENSION
 from .selection import COMBINE_LABELS, COMBINE_MODES
 from .shape_panel import ShapePropertyRows
 from .textpath import SHAPE_LABELS, TEXT_SHAPES
 from .theme import COLORS
-from .widgets import CommitPlainTextEdit, LayerListWidget, OpacityControl, PlaybackBar, SidebarBackground
+from .widgets import (
+    CommitPlainTextEdit,
+    HistoryDelegate,
+    LayerListWidget,
+    OpacityControl,
+    PlaybackBar,
+    SidebarBackground,
+)
+from .zoom_bar import ZoomBar
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
@@ -115,7 +125,9 @@ class WindowPanelsMixin(_WindowBase):
         left_scroll.setObjectName("leftPanelScroll")
         left_scroll.setWidgetResizable(True)
         left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        left_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        # Always on: the layer-specific buttons come and go with the selection,
+        # and a scrollbar appearing with them narrowed every button by 10 px.
+        left_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
         left_outer.addWidget(left_scroll)
         left_content = QWidget()
         # Long button labels are elided by the panel width, as before, rather
@@ -131,7 +143,7 @@ class WindowPanelsMixin(_WindowBase):
         self.left_toggle.setIconSize(QSize(18, 18))
         self.left_toggle.setToolTip("Replier le panneau d'utilitaires")
         self.left_toggle.clicked.connect(self.toggle_left_sidebar)
-        logo = QLabel()
+        logo = MascotLabel()
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         logo.setPixmap(QPixmap(str(ASSETS / "manta.png")).scaled(
             190, 124, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.FastTransformation))
@@ -222,6 +234,7 @@ class WindowPanelsMixin(_WindowBase):
         left_layout.addWidget(save_image_btn)
         self.left_collapsible_widgets.append(save_image_btn)
         left_scroll.setWidget(left_content)
+        self.mascot_flight = MascotFlight(logo, left_content)  # needs the viewport parent
         splitter.addWidget(left)
 
         self.canvas = CanvasView(self)
@@ -234,6 +247,9 @@ class WindowPanelsMixin(_WindowBase):
         canvas_layout.setContentsMargins(0, 0, 0, 0)
         canvas_layout.setSpacing(0)
         canvas_layout.addWidget(self.canvas, stretch=1)
+        # Floats over the canvas, top right (like the sidebar toggle, top left).
+        self.zoom_bar = ZoomBar(MIN_ZOOM, MAX_ZOOM, self.canvas.viewport())
+        self.zoom_bar.zoom_requested.connect(self.canvas.zoom_to)
         # Shown only while the document holds animated layers.
         self.playback_bar = PlaybackBar()
         self.playback_bar.play_toggled.connect(self.toggle_animation)
@@ -253,7 +269,9 @@ class WindowPanelsMixin(_WindowBase):
         right_scroll.setObjectName("rightPanelScroll")
         right_scroll.setWidgetResizable(True)
         right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        right_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        # Always on: a scrollbar that came and went with the selected layer
+        # changed the panel's width by 12 px each time.
+        right_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
         self.right_scroll = right_scroll
         right_content = QWidget()
         right_content.setObjectName("sidePanel")
@@ -282,6 +300,9 @@ class WindowPanelsMixin(_WindowBase):
         self.tabs.addTab(layers_tab, "Calques")
         self.history = QUndoView(self.undo_stack)
         self.history.setEmptyLabel("Document initial")
+        self.history.setObjectName("historyView")
+        self.history.setAlternatingRowColors(True)
+        self.history.setItemDelegate(HistoryDelegate(self.undo_stack, self.history))
         self.tabs.addTab(self.history, "Historique")
         self.tabs.addTab(self._build_tools_tab(), "Outils")
         self.tabs.currentChanged.connect(self.update_properties_panel_visibility)

@@ -962,6 +962,14 @@ class CanvasView(QGraphicsView):
             self.scale(target / current, target / current)
         self.main_window.update_zoom()
 
+    def zoom_to(self, zoom: float) -> None:
+        """Absolute zoom around the centre of the view (for the zoom bar, whose
+        drag happens outside the canvas: the cursor is no anchor then)."""
+        anchor = self.transformationAnchor()
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self.zoom_by(zoom / self.transform().m11())
+        self.setTransformationAnchor(anchor)
+
     def wheelEvent(self, event):
         steps = event.angleDelta().y() / 120  # one notch of a classic wheel
         if not steps:

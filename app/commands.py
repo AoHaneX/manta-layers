@@ -7,6 +7,7 @@ keeps the selection masks, PNG-compressed.
 from __future__ import annotations
 
 import time
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from PySide6.QtGui import QUndoCommand
@@ -33,6 +34,7 @@ class DocumentCommand(QUndoCommand):
         # Commands sharing a merge key and close in time collapse into one step.
         self.merge_key = merge_key
         self.timestamp = time.monotonic()
+        self.when = datetime.now()  # shown in the history tab
         # Document and scene built before the command is pushed (see MainWindow._push):
         # the first redo shows them instead of building them again.
         self.prepared: tuple[Document, object] | None = None
@@ -47,6 +49,7 @@ class DocumentCommand(QUndoCommand):
         self.after = other.after
         self.selected_after = other.selected_after
         self.timestamp = other.timestamp
+        self.when = other.when
         return True
 
     def _apply(self, document: Document, selected: str | None, undoing: bool):
@@ -78,6 +81,7 @@ class SelectionCommand(QUndoCommand):
         self.win = win
         self.before = before
         self.after = after
+        self.when = datetime.now()
 
     def undo(self):
         self.win._install_selection(self.before)
